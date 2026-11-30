@@ -10,7 +10,9 @@ export const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000'
 // auth header are configured in a single place.
 const api = axios.create({
   baseURL: `${API_URL}/api`,
-  timeout: 10000,
+  // Generous timeout: on free hosting the API "sleeps" when idle and the first
+  // request after that can take up to a minute while the server wakes up.
+  timeout: 60_000,
 })
 
 // Interceptors are functions axios runs on EVERY request/response.

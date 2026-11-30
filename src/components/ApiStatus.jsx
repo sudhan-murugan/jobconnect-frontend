@@ -3,6 +3,8 @@ import { getHealth } from '../services/api.js'
 
 const STATUS_STYLES = {
   checking: { dot: 'bg-slate-400', label: 'Checking API…' },
+  // Free hosting puts the API to sleep when idle; waking it can take ~1 minute.
+  waking: { dot: 'animate-pulse bg-amber-500', label: 'Waking up the API (free hosting, up to a minute)…' },
   online: { dot: 'bg-emerald-500', label: 'API online' },
   offline: { dot: 'bg-red-500', label: 'API offline' },
 }
@@ -18,14 +20,20 @@ export default function ApiStatus() {
   useEffect(() => {
     let ignore = false
 
+    // If the check is still running after 3 seconds, the server is probably
+    // waking up: say so instead of leaving users wondering.
+    const slowTimer = setTimeout(() => !ignore && setStatus('waking'), 3000)
+
     getHealth()
       .then(() => !ignore && setStatus('online'))
       .catch(() => !ignore && setStatus('offline'))
+      .finally(() => clearTimeout(slowTimer))
 
     // Cleanup: if the component unmounts before the request finishes, skip
     // the state update for this (now outdated) request.
     return () => {
       ignore = true
+      clearTimeout(slowTimer)
     }
   }, [])
 

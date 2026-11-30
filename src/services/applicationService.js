@@ -1,9 +1,9 @@
 // Functions for applying to jobs and managing applications.
 import api from './api.js'
 
-// Uploading a file can take a while on a slow connection, so allow more time
-// than the default 10 s request timeout.
-export const UPLOAD_TIMEOUT_MS = 60_000
+// Uploads get extra time on top of the normal 60 s limit: a slow connection
+// plus a sleeping free-tier server waking up can take a while.
+export const UPLOAD_TIMEOUT_MS = 120_000
 
 // Files can't be sent as JSON. FormData builds a multipart/form-data body (the
 // format HTML forms use for uploads); the browser sets the Content-Type for us.

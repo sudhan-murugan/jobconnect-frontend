@@ -4,7 +4,7 @@
 
 React frontend for **JobConnect**, a job portal where recruiters post jobs and job seekers search and apply.
 
-> **Status:** Phase 7 (testing). Job search, applying with a PDF resume (or in one click with your profile resume), dashboards for job seekers and recruiters, applicant review and editable profiles, with automated tests and CI; features are added phase by phase (see [Roadmap](#roadmap)).
+> **Status:** Phase 8 (deployment): Render configuration ready. Job search, applying with a PDF resume (or in one click with your profile resume), dashboards for job seekers and recruiters, applicant review and editable profiles, with automated tests and CI; features are added phase by phase (see [Roadmap](#roadmap)).
 
 Backend repo: [jobconnect-backend](https://github.com/sudhan-murugan/jobconnect-backend)
 
@@ -134,6 +134,7 @@ The footer shows **API online** when the frontend can reach the backend.
 | `npm run lint`    | Run ESLint                            |
 | `npm test`        | Run the tests once                    |
 | `npm run test:watch` | Re-run tests on file changes       |
+| `npm run smoke`   | End-to-end smoke test of a running site + API in Chrome (see Deployment) |
 
 ## Environment variables
 
@@ -161,6 +162,30 @@ Tests use **Vitest** (Vite's test runner, so it shares this project's config) wi
 
 Components get their auth state from a fake `AuthContext` value (`src/test/render.jsx`), so tests don't need the backend. GitHub Actions runs lint, tests and a production build on every push and pull request (`.github/workflows/ci.yml`).
 
+## Deployment
+
+The site is deployed as a **static site on [Render](https://render.com)** (free, served from a CDN). The API is deployed separately; see the [backend README](https://github.com/sudhan-murugan/jobconnect-backend#deployment).
+
+1. Deploy the API first and note its URL, e.g. `https://jobconnect-api.onrender.com`.
+2. In the Render dashboard: **New > Blueprint**, pick this repository. Render reads `render.yaml`: it builds with `npm ci && npm run build` and serves `dist/`.
+3. When asked, set `VITE_API_URL` to the API's URL (no trailing slash). Vite bakes it into the JavaScript at build time, so **redeploy after changing it**.
+4. Set the API's `CORS_ORIGIN` to this site's URL, otherwise the browser blocks API calls.
+
+`render.yaml` also:
+- **rewrites every path to `index.html`**, so links like `/jobs/123` work when opened directly or refreshed (React Router then shows the right page);
+- caches the hashed files in `/assets` for a year and adds basic security headers.
+
+### Checking a deployment
+
+`npm run smoke` drives a headless Chrome through the main flows: home page and API connection, deep links, search, login as each demo user, resume downloads, applicant review, the error page and mobile layout. It needs the demo data (`npm run seed` in the backend).
+
+```bash
+npm run smoke                                   # local: site on :5173, API on :5000
+BASE=https://jobconnect.onrender.com API=https://jobconnect-api.onrender.com SMOKE_WRITE=0 npm run smoke
+```
+
+`SMOKE_WRITE=0` skips submitting an application, so a live demo isn't changed.
+
 ## Project structure
 
 ```
@@ -178,6 +203,9 @@ src/
   test/        test setup and render helpers
   App.jsx      route definitions
   main.jsx     entry point, mounts <App /> into index.html
+scripts/
+  smoke-test.mjs  post-deployment smoke test (npm run smoke)
+render.yaml   Render Blueprint (static site, SPA rewrite, headers)
 ```
 
 Test files sit next to the code they test, named `*.test.js(x)`.
