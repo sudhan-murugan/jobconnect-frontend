@@ -4,7 +4,11 @@
 
 React frontend for **JobConnect**, a job portal where recruiters post jobs and job seekers search and apply.
 
-> **Status:** Phase 8 (deployment): Render configuration ready. Job search, applying with a PDF resume (or in one click with your profile resume), dashboards for job seekers and recruiters, applicant review and editable profiles, with automated tests and CI; features are added phase by phase (see [Roadmap](#roadmap)).
+> **Live demo:** https://jobconnect-cvu9.onrender.com (API: https://jobconnect-api-st5u.onrender.com, docs: https://jobconnect-api-st5u.onrender.com/api/docs)
+>
+> Demo logins (password `Demo1234`): `demo.recruiter@example.com` (recruiter), `demo.seeker@example.com` (job seeker). Free hosting: the first load after a quiet period can take up to a minute while the API wakes up.
+
+> **Status:** Phase 8 (deployment) complete. Job search, applying with a PDF resume (or in one click with your profile resume), dashboards for job seekers and recruiters, applicant review and editable profiles, with automated tests and CI; features are added phase by phase (see [Roadmap](#roadmap)).
 
 Backend repo: [jobconnect-backend](https://github.com/sudhan-murugan/jobconnect-backend)
 
@@ -181,7 +185,7 @@ The site is deployed as a **static site on [Render](https://render.com)** (free,
 
 ```bash
 npm run smoke                                   # local: site on :5173, API on :5000
-BASE=https://jobconnect.onrender.com API=https://jobconnect-api.onrender.com SMOKE_WRITE=0 npm run smoke
+BASE=https://jobconnect-cvu9.onrender.com API=https://jobconnect-api-st5u.onrender.com SMOKE_WRITE=0 npm run smoke
 ```
 
 `SMOKE_WRITE=0` skips submitting an application, so a live demo isn't changed.
@@ -219,5 +223,5 @@ Test files sit next to the code they test, named `*.test.js(x)`.
 5. ✅ Applications: apply, dashboards for job seekers and recruiters
 6. ✅ Profile and UI polish
 7. ✅ Testing: Vitest + React Testing Library, CI
-8. Deployment
+8. ✅ Deployment: Render (static site + Docker API), MongoDB Atlas
 9. Documentation
